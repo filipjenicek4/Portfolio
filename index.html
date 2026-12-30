@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="cs" class="dark scroll-smooth"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filip Jeníček — Film, Zvuk &amp; Postprodukce</title>
+    <!-- Načtení písem Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['var(--font-main)', '"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Design tokeny pro snadnou živou změnu barev a fontu */
+        :root {
+            --bg-main: #09090b;
+            --bg-card: #121216;
+            --accent: #f59e0b;
+            --font-main: "Plus Jakarta Sans";
+        }
+
+        body {
+            background-color: var(--bg-main);
+            font-family: var(--font-main), sans-serif;
+            color: #f4f4f5;
+        }
+
+        .card-surface {
+            background-color: var(--bg-card);
+        }
+
+        .accent-bg {
+            background-color: var(--accent);
+        }
+
+        .accent-text {
+            color: var(--accent);
+        }
+
+        .accent-border {
+            border-color: var(--accent);
+        }
+
+        /* Styly aktivní pouze v režimu úprav */
+        .editing-active [data-editable] {
+            outline: 1px dashed rgba(245, 158, 11, 0.6);
+            outline-offset: 4px;
+            border-radius: 4px;
+            cursor: text;
+            transition: outline-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .editing-active [data-editable]:hover {
+            outline-color: var(--accent);
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .editing-active [data-editable]:focus {
+            outline: 2px solid var(--accent);
+            background-color: rgba(245, 158, 11, 0.08);
+        }
+
+        /* Zobrazení ovládacích prvků pro nahrávání médií pouze v režimu úprav */
+        .edit-only {
+            display: none !important;
+        }
+
+        .editing-active .edit-only {
+            display: flex !important;
+        }
+
+        /* Jemný vlastní scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200 overflow-x-hidden">
+
+    <!-- Dekorativní světelné pozadí (dark cinema atmosféra) -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute -top-[20%] left-1/2 -translate-x-1/2 w-[90vw] max-w-[1100px] h-[550px] rounded-full blur-[140px] opacity-[0.07]" style="background-color: var(--accent);"></div>
+        <div class="absolute bottom-[-15%] right-[-10%] w-[60vw] max-w-[700px] h-[450px] rounded-full blur-[130px] opacity-[0.04]" style="background-color: var(--accent);"></div>
+    </div>
+
+    <!-- Horní fixní navigace -->
+    <header class="fixed top-0 inset-x-0 z-40 backdrop-blur-md border-b border-white/[0.08]" style="background-color: rgba(9, 9, 11, 0.82);">
+        <div class="max-w-6xl mx-auto px-5 sm:px-10 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <a href="#uvod" class="flex items-center gap-3 focus:outline-none group">
+                <span class="w-2.5 h-2.5 rounded-full accent-bg transition-transform group-hover:scale-125"></span>
+                <span data-editable="" class="font-mono text-xs sm:text-sm tracking-[0.2em] uppercase text-zinc-100 font-medium" spellcheck="false">FILIP JENÍČEK</span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-7">
+                <a href="#uvod" class="text-sm text-zinc-300 hover:text-white transition-colors">Úvod</a>
+                <a href="#dokument" class="text-sm text-zinc-300 hover:text-white transition-colors">Dokument</a>
+                <a href="#stab" class="text-sm text-zinc-300 hover:text-white transition-colors">Štáb</a>
+                <a href="#reels" class="text-sm text-zinc-300 hover:text-white transition-colors">Reels</a>
+                <a href="#fotografie" class="text-sm text-zinc-300 hover:text-white transition-colors">Fotografie</a>
+                <a href="#programy" class="text-sm text-zinc-300 hover:text-white transition-colors">Programy</a>
+                <a href="#kontakt" class="text-sm text-zinc-300 hover:text-white transition-colors">Kontakt</a>
+            </nav>
+
+            <!-- Mobilní menu tlačítko -->
+            <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 transition-colors" aria-label="Menu">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobilní navigace -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-white/[0.08] px-5 py-4 space-y-3" style="background-color: var(--bg-main);">
+            <a href="#uvod" class="block text-sm text-zinc-200 hover:text-white py-1">Úvod</a>
+            <a href="#dokument" class="block text-sm text-zinc-200 hover:text-white py-1">Dokument</a>
+            <a href="#stab" class="block text-sm text-zinc-200 hover:text-white py-1">Štáb</a>
+            <a href="#reels" class="block text-sm text-zinc-200 hover:text-white py-1">Reels</a>
+            <a href="#fotografie" class="block text-sm text-zinc-200 hover:text-white py-1">Fotografie</a>
+            <a href="#programy" class="block text-sm text-zinc-200 hover:text-white py-1">Programy</a>
+            <a href="#kontakt" class="block text-sm text-zinc-200 hover:text-white py-1">Kontakt</a>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+        <!-- ==================== SEKCE 1: ÚVOD ==================== -->
+        <section id="uvod" class="min-h-screen flex flex-col justify-center pt-24 pb-16 px-5 sm:px-10">
+            <div class="max-w-4xl mx-auto w-full">
+                <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full card-surface border border-white/[0.08] mb-7">
+                    <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
+                    <span data-editable="" class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] accent-text" spellcheck="false">Audiovizuální tvorba / Foto &amp; Video produkce</span>
+                </div>
+
+                <h1 data-editable="" class="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white leading-[1.08] mb-6" spellcheck="false">
+                    Filip Jeníček
+                </h1>
+
+                <p data-editable="" class="text-base sm:text-lg md:text-xl text-zinc-300 font-light leading-relaxed max-w-3xl mb-10" spellcheck="false">
+                    Jsem absolvent oboru Filmová a televizní tvorba na SPŠST Panská. Mám za sebou autorský krátkometrážní dokument a během maturitního filmu jsem ve štábu působil jako zvukař a boom operátor. Pravidelně také fotím koncerty a společenské akce pořádané Kulturním domem Benešov včetně následné postprodukce. Věnuji se i natáčení a střihu Reels videí.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-4">
+                    <a href="#kontakt" class="inline-flex items-center gap-3 px-7 py-4 rounded-xl accent-bg hover:opacity-90 text-zinc-950 font-semibold text-sm sm:text-base transition-all shadow-lg">
+                        <span data-editable="" spellcheck="false">Kontaktovat →</span>
+                    </a>
+                    <a href="#dokument" class="inline-flex items-center gap-2 px-6 py-4 rounded-xl card-surface border border-white/[0.1] hover:border-white/[0.25] text-zinc-200 font-medium text-sm sm:text-base transition-all">
+                        Zobrazit projekty
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SEKCE 2: DOKUMENT ==================== -->
+        <section id="dokument" class="py-24 px-5 sm:px-10 border-t border-white/[0.06]">
+            <div class="max-w-5xl mx-auto w-full">
+                <div class="text-center mb-10">
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full card-surface border border-white/[0.08] mb-6">
+                        <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
+                        <span data-editable="" class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] accent-text" spellcheck="false">Autorský projekt</span>
+                    </div>
+
+                    <h2 data-editable="" class="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-4" spellcheck="false">
+                        Autorský dokument
+                    </h2>
+
+                    <p data-editable="" class="text-base sm:text-lg text-zinc-300 font-light max-w-3xl mx-auto leading-relaxed" spellcheck="false">
+                        Krátkometrážní autorský dokumentární film realizovaný od prvotního námětu a režijní koncepce až po finální střih a zvukovou postprodukci.
+                    </p>
+                </div>
+
+                <!-- Upravitelný název autorského dokumentu -->
+                <div class="flex items-center justify-center gap-3 mb-4">
+                    <span class="w-1.5 h-1.5 rounded-full accent-bg shrink-0"></span>
+                    <h3 data-editable="" class="text-xl sm:text-2xl font-semibold text-white tracking-tight" spellcheck="false">Z kokpitu do dílny</h3>
+                </div>
+
+                <!-- 16:9 Přehrávač videa -->
+                <div class="rounded-2xl overflow-hidden card-surface border border-white/[0.08] shadow-2xl mb-4">
+                    <div id="video-slot-doc" class="relative w-full aspect-video bg-black flex items-center justify-center"><iframe class="w-full h-full" src="https://www.youtube.com/embed/nkYj24GxElI" title="Z kokpitu do dílny" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+                    <!-- Ovládání videa (viditelné jen v režimu úprav) -->
+                    <div class="edit-only flex-wrap items-center gap-2 p-3 border-t border-white/[0.08] bg-black/50" data-video-controls="video-slot-doc" data-aspect="16:9">
+                        <label class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium cursor-pointer border border-white/15 transition-colors">
+                            Nahrát video
+                            <input type="file" accept="video/*" class="hidden" data-action="upload-video" data-target="video-slot-doc">
+                        </label>
+                        <button type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium cursor-pointer border border-white/15 transition-colors" data-action="url-video" data-target="video-slot-doc">Vložit URL / iframe</button>
+                        <button type="button" class="px-3 py-1.5 rounded-lg bg-[#ef4444]/20 hover:bg-[#ef4444]/40 text-zinc-100 text-xs font-medium cursor-pointer border border-[#ef4444]/40 transition-colors ml-auto" data-action="clear-video" data-target="video-slot-doc">Smazat video</button>
+                    </div>
+                </div>
+
+                <!-- 4 karty co projekt obnášel -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+                    <div class="p-5 rounded-2xl card-surface border border-white/[0.08]">
+                        <div data-editable="" class="font-mono text-[11px] uppercase tracking-[0.16em] accent-text mb-2" spellcheck="false">01 / Příprava</div>
+                        <h3 data-editable="" class="text-base font-semibold text-white mb-1.5" spellcheck="false">Námět &amp; scénář</h3>
+                        <p data-editable="" class="text-sm text-zinc-400 leading-relaxed" spellcheck="false">Rešerše tématu, struktura vyprávění a příprava natáčecího plánu.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl card-surface border border-white/[0.08]">
+                        <div data-editable="" class="font-mono text-[11px] uppercase tracking-[0.16em] accent-text mb-2" spellcheck="false">02 / Obraz</div>
+                        <h3 data-editable="" class="text-base font-semibold text-white mb-1.5" spellcheck="false">Kamera &amp; režie</h3>
+                        <p data-editable="" class="text-sm text-zinc-400 leading-relaxed" spellcheck="false">Vedení rozhovorů a kompozice obrazu.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl card-surface border border-white/[0.08]">
+                        <div data-editable="" class="font-mono text-[11px] uppercase tracking-[0.16em] accent-text mb-2" spellcheck="false">03 / Zvuk</div>
+                        <h3 data-editable="" class="text-base font-semibold text-white mb-1.5" spellcheck="false">Záznam na place</h3>
+                        <p data-editable="" class="text-sm text-zinc-400 leading-relaxed" spellcheck="false">Snímání dialogů a atmosfér, následné čištění a zvukový mix.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl card-surface border border-white/[0.08]">
+                        <div data-editable="" class="font-mono text-[11px] uppercase tracking-[0.16em] accent-text mb-2" spellcheck="false">04 / Postprodukce</div>
+                        <h3 data-editable="" class="text-base font-semibold text-white mb-1.5" spellcheck="false">Střih&nbsp;</h3>
+                        <p data-editable="" class="text-sm text-zinc-400 leading-relaxed" spellcheck="false">Sestavení rytmu a finální export pro projekci.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SEKCE 3: ŠTÁB ==================== -->
+        <section id="stab" class="py-24 px-5 sm:px-10 border-t border-white/[0.06]">
+            <div class="max-w-5xl mx-auto w-full">
+                <div class="text-center mb-8">
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full card-surface border border-white/[0.08] mb-6">
+                        <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
+                        <span data-editable="" class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] accent-text" spellcheck="false">Spolupráce ve štábu</span>
+                    </div>
+
+                    <h2 data-editable="" class="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-4" spellcheck="false">
+                        Štábní dokument
+                    </h2>
+
+                    <p data-editable="" class="text-base sm:text-lg text-zinc-300 font-light max-w-3xl mx-auto mb-6 leading-relaxed" spellcheck="false">
+                        Během natáčení maturitního dokumentu jsem ve štábu působil jako zvukař a boom operátor. Staral jsem se o čistý záznam dialogů a v postprodukci o celkový zvuk.</p>
+                </div>
+
+                <!-- Upravitelná poznámka o právech SPŠST Panská -->
+                <div class="flex items-start gap-3 p-4 rounded-xl card-surface border border-white/[0.08] mb-10 max-w-3xl mx-auto">
+                    <span class="w-2 h-2 rounded-full accent-bg mt-2 shrink-0"></span>
+                    <p data-editable="" class="text-sm text-zinc-400 leading-relaxed" spellcheck="false">
+                        Poznámka k autorským právům: Záznam tohoto štábního dokumentu podléhá licenčním pravidlům školy SPŠST Panská. Přikládám tedy jen útržek.</p>
+                </div>
+
+                <!-- Upravitelný název štábního dokumentu -->
+                <div class="flex items-center justify-center gap-3 mb-4">
+                    <span class="w-1.5 h-1.5 rounded-full accent-bg shrink-0"></span>
+                    <h3 data-editable="" class="text-xl sm:text-2xl font-semibold text-white tracking-tight" spellcheck="false">Šepot zdí</h3>
+                </div>
+
+                <!-- 16:9 Přehrávač videa -->
+                <div class="rounded-2xl overflow-hidden card-surface border border-white/[0.08] shadow-2xl mb-4">
+                    <div id="video-slot-crew" class="relative w-full aspect-video bg-black flex items-center justify-center"><iframe class="w-full h-full" src="https://www.youtube.com/embed/SccSWG5wntU" title="Šepot zdí" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+                    <!-- Ovládání videa (viditelné jen v režimu úprav) -->
+                    <div class="edit-only flex-wrap items-center gap-2 p-3 border-t border-white/[0.08] bg-black/50" data-video-controls="video-slot-crew" data-aspect="16:9">
+                        <label class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium cursor-pointer border border-white/15 transition-colors">
+                            Nahrát video
+                            <input type="file" accept="video/*" class="hidden" data-action="upload-video" data-target="video-slot-crew">
+                        </label>
+                        <button type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium cursor-pointer border border-white/15 transition-colors" data-action="url-video" data-target="video-slot-crew">Vložit URL / iframe</button>
+                        <button type="button" class="px-3 py-1.5 rounded-lg bg-[#ef4444]/20 hover:bg-[#ef4444]/40 text-zinc-100 text-xs font-medium cursor-pointer border border-[#ef4444]/40 transition-colors ml-auto" data-action="clear-video" data-target="video-slot-crew">Smazat video</button>
+                    </div>
+                </div>
+
+                <!-- 4 karty úkolů zvukaře a boom operátora -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+                    <div class="p-5 rounded-2xl card-surface border border-white/[0.08]">
+                        <div data-editable="" class="font-mono text-[11px] uppercase tracking-[0.16em] accent-text mb-2" spellcheck="false">Úkol 01</div>
+                        <h3 data-editable="" class="text-base font-semibold text-white mb-1.5" spellcheck="false">Obsluha tága</h3>
+                        <p data-editable="" class="text-sm text-zinc-400 leading-relaxed" spellcheck="false">Nastavení shotgun mikrofonu a jeho obsluha.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl card-surface border border-white/[0.08]">
+                        <div data-editable="" class="font-mono text-[11px] uppercase tracking-[0.16em] accent-text mb-2" spellcheck="false">Úkol 02</div>
+                        <h3 data-editable="" class="text-base font-semibold text-white mb-1.5" spellcheck="false">Klopové mikrofony</h3>
+                        <p data-editable="" class="text-sm text-zinc-400 leading-relaxed" spellcheck="false">Diskrétní umístění portů na oblečení s eliminací nežádoucích šustů.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl card-surface border border-white/[0.08]">
+                        <div data-editable="" class="font-mono text-[11px] uppercase tracking-[0.16em] accent-text mb-2" spellcheck="false">Úkol 03</div>
+                        <h3 data-editable="" class="text-base font-semibold text-white mb-1.5" spellcheck="false">Monitoring &amp; gain</h3>
+                        <p data-editable="" class="text-sm text-zinc-400 leading-relaxed" spellcheck="false">Průběžná kontrola úrovní signálu a dynamiky přímo do rekordéru a sluchátek.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl card-surface border border-white/[0.08]">
+                        <div data-editable="" class="font-mono text-[11px] uppercase tracking-[0.16em] accent-text mb-2" spellcheck="false">Úkol 04</div>
+                        <h3 data-editable="" class="text-base font-semibold text-white mb-1.5" spellcheck="false">Audio mix a hudba</h3>
+                        <p data-editable="" class="text-sm text-zinc-400 leading-relaxed" spellcheck="false">Výběr hudby a celková postprodukce zvuku.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SEKCE 4: REELS ==================== -->
+        <section id="reels" class="py-24 px-5 sm:px-10 border-t border-white/[0.06]">
+            <div class="max-w-5xl mx-auto w-full">
+                <div class="text-center mb-10">
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full card-surface border border-white/[0.08] mb-6">
+                        <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
+                        <span data-editable="" class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] accent-text" spellcheck="false">Krátká videa</span>
+                    </div>
+
+                    <h2 data-editable="" class="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-4" spellcheck="false">
+                        Reels
+                    </h2>
+                </div>
+
+                <div class="max-w-3xl mx-auto mt-8 grid grid-cols-1 sm:grid-cols-2 gap-8 justify-center items-start">
+                    <!-- Slot pro Reels video 01 -->
+                    <div class="flex flex-col gap-4">
+                        <div class="rounded-2xl overflow-hidden card-surface border border-white/[0.08] shadow-2xl">
+                            <div id="video-slot-reel-1" class="relative w-full aspect-[9/16] bg-black flex flex-col items-center justify-center text-center"><iframe class="w-full h-full" src="https://www.youtube.com/embed/xUqzTxWXteg" title="Street food festival" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+                            <!-- Ovládání videa (viditelné jen v režimu úprav) -->
+                            <div class="edit-only flex-wrap items-center gap-2 p-3 border-t border-white/[0.08] bg-black/50" data-video-controls="video-slot-reel-1" data-aspect="9:16">
+                                <label class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium cursor-pointer border border-white/15 transition-colors">
+                                    Nahrát video
+                                    <input type="file" accept="video/*" class="hidden" data-action="upload-video" data-target="video-slot-reel-1">
+                                </label>
+                                <button type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium cursor-pointer border border-white/15 transition-colors" data-action="url-video" data-target="video-slot-reel-1">Vložit URL / iframe</button>
+                                <button type="button" class="px-3 py-1.5 rounded-lg bg-[#ef4444]/20 hover:bg-[#ef4444]/40 text-zinc-100 text-xs font-medium cursor-pointer border border-[#ef4444]/40 transition-colors ml-auto" data-action="clear-video" data-target="video-slot-reel-1">Smazat video</button>
+                            </div>
+                        </div>
+                        <div class="p-5 rounded-2xl card-surface border border-white/[0.08]">
+                            <div data-editable="" class="font-mono text-[11px] uppercase tracking-[0.16em] accent-text mb-2" spellcheck="false">Reel 01</div>
+                            <h3 data-editable="" class="text-base font-semibold text-white mb-1.5" spellcheck="false">Street food festival</h3>
+                            <p data-editable="" class="text-sm text-zinc-400 leading-relaxed" spellcheck="false">Celková postprodukce pozvánky.</p>
+                        </div>
+                    </div>
+
+                    <!-- Slot pro Reels video 02 -->
+                    <div class="flex flex-col gap-4">
+                        <div class="rounded-2xl overflow-hidden card-surface border border-white/[0.08] shadow-2xl">
+                            <div id="video-slot-reel-2" class="relative w-full aspect-[9/16] bg-black flex flex-col items-center justify-center text-center"><iframe class="w-full h-full" src="https://www.youtube.com/embed/NidgaAUhXYg" title="Benebox" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+                            <!-- Ovládání videa (viditelné jen v režimu úprav) -->
+                            <div class="edit-only flex-wrap items-center gap-2 p-3 border-t border-white/[0.08] bg-black/50" data-video-controls="video-slot-reel-2" data-aspect="9:16">
+                                <label class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium cursor-pointer border border-white/15 transition-colors">
+                                    Nahrát video
+                                    <input type="file" accept="video/*" class="hidden" data-action="upload-video" data-target="video-slot-reel-2">
+                                </label>
+                                <button type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium cursor-pointer border border-white/15 transition-colors" data-action="url-video" data-target="video-slot-reel-2">Vložit URL / iframe</button>
+                                <button type="button" class="px-3 py-1.5 rounded-lg bg-[#ef4444]/20 hover:bg-[#ef4444]/40 text-zinc-100 text-xs font-medium cursor-pointer border border-[#ef4444]/40 transition-colors ml-auto" data-action="clear-video" data-target="video-slot-reel-2">Smazat video</button>
+                            </div>
+                        </div>
+                        <div class="p-5 rounded-2xl card-surface border border-white/[0.08]">
+                            <div data-editable="" class="font-mono text-[11px] uppercase tracking-[0.16em] accent-text mb-2" spellcheck="false">Reel 02</div>
+                            <h3 data-editable="" class="text-base font-semibold text-white mb-1.5" spellcheck="false">Benebox</h3>
+                            <p data-editable="" class="text-sm text-zinc-400 leading-relaxed" spellcheck="false">Celková postprodukce pozvánky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SEKCE 5: FOTOGRAFIE ==================== -->
+        <section id="fotografie" class="py-24 px-5 sm:px-10 border-t border-white/[0.06]">
+            <div class="max-w-5xl mx-auto w-full">
+                <div class="text-center mb-12">
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full card-surface border border-white/[0.08] mb-6">
+                        <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
+                        <span data-editable="" class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] accent-text" spellcheck="false">Galerie</span>
+                    </div>
+
+                    <h2 data-editable="" class="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-4" spellcheck="false">
+                        Fotografie
+                    </h2>
+
+                    <p data-editable="" class="text-base sm:text-lg text-zinc-300 font-light max-w-3xl mx-auto leading-relaxed" spellcheck="false">
+                        Výběr z mé fotografické tvorby.&nbsp;</p>
+                </div>
+
+                <!-- Mřížka 5 alb (4. a 5. album vycentrované pod prvními třemi) -->
+                <div id="albums-grid" class="flex flex-wrap justify-center gap-5">
+                    <div class="group w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.84rem)] rounded-2xl overflow-hidden card-surface border border-white/[0.08] hover:border-white/[0.25] transition-all flex flex-col">
+                        <div class="relative aspect-[4/3] overflow-hidden cursor-pointer bg-black">
+                            <img src="fotkyy/Album1/1.JPG" alt="Koncerty" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                            <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm font-mono text-[11px] text-zinc-200 border border-white/10">5 fotek</span>
+                        </div>
+                        <div class="p-4 flex items-center justify-between gap-2">
+                            <h3 class="text-base font-semibold text-white truncate" data-editable="" data-album-title-idx="0" spellcheck="false">Koncerty</h3>
+                            <button type="button" class="text-xs font-mono uppercase tracking-wider accent-text hover:underline shrink-0 cursor-pointer">Otevřít →</button>
+                        </div>
+                    </div>
+                    <div class="group w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.84rem)] rounded-2xl overflow-hidden card-surface border border-white/[0.08] hover:border-white/[0.25] transition-all flex flex-col">
+                        <div class="relative aspect-[4/3] overflow-hidden cursor-pointer bg-black">
+                            <img src="fotkyy/Album2/6.JPG" alt="Společenské akce" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                            <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm font-mono text-[11px] text-zinc-200 border border-white/10">5 fotek</span>
+                        </div>
+                        <div class="p-4 flex items-center justify-between gap-2">
+                            <h3 class="text-base font-semibold text-white truncate" data-editable="" data-album-title-idx="1" spellcheck="false">Společenské akce</h3>
+                            <button type="button" class="text-xs font-mono uppercase tracking-wider accent-text hover:underline shrink-0 cursor-pointer">Otevřít →</button>
+                        </div>
+                    </div>
+                    <div class="group w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.84rem)] rounded-2xl overflow-hidden card-surface border border-white/[0.08] hover:border-white/[0.25] transition-all flex flex-col">
+                        <div class="relative aspect-[4/3] overflow-hidden cursor-pointer bg-black">
+                            <img src="fotkyy/Album3/11.JPG" alt="Krajina" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                            <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm font-mono text-[11px] text-zinc-200 border border-white/10">5 fotek</span>
+                        </div>
+                        <div class="p-4 flex items-center justify-between gap-2">
+                            <h3 class="text-base font-semibold text-white truncate" data-editable="" data-album-title-idx="2" spellcheck="false">Krajina</h3>
+                            <button type="button" class="text-xs font-mono uppercase tracking-wider accent-text hover:underline shrink-0 cursor-pointer">Otevřít →</button>
+                        </div>
+                    </div>
+                    <div class="group w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.84rem)] rounded-2xl overflow-hidden card-surface border border-white/[0.08] hover:border-white/[0.25] transition-all flex flex-col">
+                        <div class="relative aspect-[4/3] overflow-hidden cursor-pointer bg-black">
+                            <img src="fotkyy/Album4/16.JPG" alt="Ateliér" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                            <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm font-mono text-[11px] text-zinc-200 border border-white/10">5 fotek</span>
+                        </div>
+                        <div class="p-4 flex items-center justify-between gap-2">
+                            <h3 class="text-base font-semibold text-white truncate" data-editable="" data-album-title-idx="3" spellcheck="false">Ateliér</h3>
+                            <button type="button" class="text-xs font-mono uppercase tracking-wider accent-text hover:underline shrink-0 cursor-pointer">Otevřít →</button>
+                        </div>
+                    </div>
+                    <div class="group w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.84rem)] rounded-2xl overflow-hidden card-surface border border-white/[0.08] hover:border-white/[0.25] transition-all flex flex-col">
+                        <div class="relative aspect-[4/3] overflow-hidden cursor-pointer bg-black">
+                            <img src="fotkyy/Album5/21.JPG" alt="Vlastní tvorba" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                            <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm font-mono text-[11px] text-zinc-200 border border-white/10">5 fotek</span>
+                        </div>
+                        <div class="p-4 flex items-center justify-between gap-2">
+                            <h3 class="text-base font-semibold text-white truncate" data-editable="" data-album-title-idx="4" spellcheck="false">Vlastní tvorba</h3>
+                            <button type="button" class="text-xs font-mono uppercase tracking-wider accent-text hover:underline shrink-0 cursor-pointer">Otevřít →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SEKCE 6: PROGRAMY ==================== -->
+        <section id="programy" class="py-24 px-5 sm:px-10 border-t border-white/[0.06]">
+            <div class="max-w-5xl mx-auto w-full text-center">
+                <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full card-surface border border-white/[0.08] mb-6">
+                    <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
+                    <span data-editable="" class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] accent-text" spellcheck="false">Software &amp; Workflow</span>
+                </div>
+
+                <h2 data-editable="" class="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-14" spellcheck="false">
+                    Programy
+                </h2>
+
+                <!-- Podsekce A: Hlavní nástroje -->
+                <div class="mb-14">
+                    <h3 data-editable="" class="font-mono text-xs uppercase tracking-[0.2em] text-zinc-400 mb-6" spellcheck="false">
+                        Hlavní nástroje (se kterými pracuji)</h3>
+                    <div class="flex flex-wrap justify-center gap-6">
+                        <!-- Adobe Premiere Pro -->
+                        <div class="w-40 sm:w-44 p-6 rounded-2xl card-surface border border-white/[0.08] hover:border-white/[0.2] transition-all flex flex-col items-center gap-4">
+                            <div class="w-16 h-16 rounded-2xl flex items-center justify-center font-bold text-2xl tracking-tight border select-none" style="background-color: #00005B; border-color: #9999FF; color: #9999FF;">
+                                Pr
+                            </div>
+                            <span data-editable="" class="text-sm sm:text-base font-semibold text-white" spellcheck="false">Premiere Pro</span>
+                        </div>
+
+                        <!-- Adobe Lightroom -->
+                        <div class="w-40 sm:w-44 p-6 rounded-2xl card-surface border border-white/[0.08] hover:border-white/[0.2] transition-all flex flex-col items-center gap-4">
+                            <div class="w-16 h-16 rounded-2xl flex items-center justify-center font-bold text-2xl tracking-tight border select-none" style="background-color: #001E36; border-color: #31A8FF; color: #31A8FF;">
+                                Lr
+                            </div>
+                            <span data-editable="" class="text-sm sm:text-base font-semibold text-white" spellcheck="false">Lightroom</span>
+                        </div>
+
+                        <!-- Adobe Photoshop -->
+                        <div class="w-40 sm:w-44 p-6 rounded-2xl card-surface border border-white/[0.08] hover:border-white/[0.2] transition-all flex flex-col items-center gap-4">
+                            <div class="w-16 h-16 rounded-2xl flex items-center justify-center font-bold text-2xl tracking-tight border select-none" style="background-color: #001E36; border-color: #31A8FF; color: #31A8FF;">
+                                Ps
+                            </div>
+                            <span data-editable="" class="text-sm sm:text-base font-semibold text-white" spellcheck="false">Photoshop</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Podsekce B: Základy ze školy -->
+                <div>
+                    <h3 data-editable="" class="font-mono text-xs uppercase tracking-[0.2em] text-zinc-400 mb-6" spellcheck="false">
+                        Základy ze školy
+                    </h3>
+                    <div class="flex flex-wrap justify-center gap-6">
+                        <!-- DaVinci Resolve -->
+                        <div class="w-40 sm:w-44 p-6 rounded-2xl card-surface border border-white/[0.08] hover:border-white/[0.2] transition-all flex flex-col items-center gap-4">
+                            <div class="w-16 h-16 rounded-2xl flex items-center justify-center bg-[#18181b] border border-white/[0.14] select-none">
+                                <svg class="w-10 h-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <circle cx="32" cy="20" r="10" fill="#FF3B30" opacity="0.9"></circle>
+                                    <circle cx="21.5" cy="38" r="10" fill="#34C759" opacity="0.9"></circle>
+                                    <circle cx="42.5" cy="38" r="10" fill="#0A84FF" opacity="0.9"></circle>
+                                </svg>
+                            </div>
+                            <span data-editable="" class="text-sm sm:text-base font-semibold text-white" spellcheck="false">DaVinci Resolve</span>
+                        </div>
+
+                        <!-- Avid Media Composer -->
+                        <div class="w-40 sm:w-44 p-6 rounded-2xl card-surface border border-white/[0.08] hover:border-white/[0.2] transition-all flex flex-col items-center gap-4">
+                            <div class="w-16 h-16 rounded-2xl flex items-center justify-center border select-none" style="background-color: #1A0B2E; border-color: #8B5CF6;">
+                                <svg class="w-9 h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M12 46L26 18H38L52 46H42.5L39.5 39H24.5L21.5 46H12ZM27.5 32H36.5L32 22.5L27.5 32Z" fill="#9D50BB"></path>
+                                    <circle cx="32" cy="49" r="3" fill="#C084FC"></circle>
+                                </svg>
+                            </div>
+                            <span data-editable="" class="text-sm sm:text-base font-semibold text-white leading-tight" spellcheck="false">Avid Media<br>Composer</span>
+                        </div>
+
+                        <!-- Adobe Animate -->
+                        <div class="w-40 sm:w-44 p-6 rounded-2xl card-surface border border-white/[0.08] hover:border-white/[0.2] transition-all flex flex-col items-center gap-4">
+                            <div class="w-16 h-16 rounded-2xl flex items-center justify-center font-bold text-2xl tracking-tight border select-none" style="background-color: #2B000A; border-color: #FF4F8B; color: #FF4F8B;">
+                                An
+                            </div>
+                            <span data-editable="" class="text-sm sm:text-base font-semibold text-white" spellcheck="false">Animate</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SEKCE 7: KONTAKT ==================== -->
+        <section id="kontakt" class="min-h-[85vh] flex flex-col justify-center py-24 px-5 sm:px-10 border-t border-white/[0.06]">
+            <div class="max-w-4xl mx-auto w-full">
+                <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full card-surface border border-white/[0.08] mb-6">
+                    <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
+                    <span data-editable="" class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.18em] accent-text" spellcheck="false">Spolupráce &amp; Spojení</span>
+                </div>
+
+                <h2 data-editable="" class="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-4" spellcheck="false">
+                    Kontakt
+                </h2>
+
+                <p data-editable="" class="text-base sm:text-lg text-zinc-300 font-light max-w-2xl mb-12 leading-relaxed" spellcheck="false">
+                    Hledám pracovní uplatnění nebo spolupráci v oblasti focení, natáčení, střihu a jakékoli další audiovizuální tvorby. Ať už jde o stálou pozici, asistenci ve štábu nebo jednorázovou zakázku, rád se zapojím do nových projektů.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                    <div class="p-6 rounded-2xl card-surface border border-white/[0.08]">
+                        <div data-editable="" class="font-mono text-[11px] uppercase tracking-[0.18em] accent-text mb-2" spellcheck="false">E-mail</div>
+                        <a href="mailto:filipjenicek339@gmail.com" data-editable="" class="text-base sm:text-lg font-medium text-zinc-100 hover:underline break-all" target="_blank" rel="noopener noreferrer" spellcheck="false">filipjenicek339@gmail.com</a>
+                    </div>
+
+                    <div class="p-6 rounded-2xl card-surface border border-white/[0.08]">
+                        <div data-editable="" class="font-mono text-[11px] uppercase tracking-[0.18em] accent-text mb-2" spellcheck="false">Telefon</div>
+                        <a href="tel:+420773980089" data-editable="" class="text-base sm:text-lg font-medium text-zinc-100 hover:underline" target="_blank" rel="noopener noreferrer" spellcheck="false">+420 773 980 089</a>
+                    </div>
+
+                    <div class="p-6 rounded-2xl card-surface border border-white/[0.08]">
+                        <div data-editable="" class="font-mono text-[11px] uppercase tracking-[0.18em] accent-text mb-2" spellcheck="false">Lokalita</div>
+                        <div data-editable="" class="text-base sm:text-lg font-medium text-zinc-100" spellcheck="false">Benešov / Praha</div>
+                    </div>
+
+                    <div class="p-6 rounded-2xl card-surface border border-white/[0.08]">
+                        <div data-editable="" class="font-mono text-[11px] uppercase tracking-[0.18em] accent-text mb-2" spellcheck="false">Řidičský průkaz</div>
+                        <div data-editable="" class="text-base sm:text-lg font-medium text-zinc-100" spellcheck="false">Skupina B — aktivní řidič</div>
+                    </div>
+
+                    <div class="sm:col-span-2 p-6 rounded-2xl card-surface border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-white/[0.06] border border-white/[0.1] flex items-center justify-center shrink-0">
+                                <svg class="w-6 h-6 accent-text" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                                </svg>
+                            </div>
+                            <div>
+                                <div data-editable="" class="font-mono text-[11px] uppercase tracking-[0.18em] accent-text mb-1" spellcheck="false">Instagram</div>
+                                <a href="https://instagram.com/filipjen_4" data-editable="" class="text-base sm:text-lg font-medium text-zinc-100 hover:underline" target="_blank" rel="noopener noreferrer" spellcheck="false">@filipjen_4<br></a>
+                            </div>
+                        </div>
+                        <a href="https://instagram.com/filipjen_4" target="_blank" rel="noopener noreferrer" class="text-xs font-mono uppercase tracking-wider accent-text hover:underline shrink-0">
+                            Zobrazit profil →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="relative z-10 border-t border-white/[0.06] py-8 px-5 sm:px-10 text-center text-xs text-zinc-500">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-3">
+            <span data-editable="" spellcheck="false">© 2026 Filip Jeníček — Film, Zvuk &amp; Postprodukce</span>
+            <a href="https://instagram.com/filipjen_4" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-zinc-400 hover:text-white transition-colors" aria-label="Instagram">
+                <svg class="w-4 h-4 accent-text" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+                <span data-editable="" spellcheck="false">Instagram</span>
+            </a>
+        </div>
+    </footer>
+
+    <!-- ==================== MODÁLNÍ OKNO ALBA (5 fotek) ==================== -->
+    <div id="album-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md">
+        <div class="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto rounded-2xl card-surface border border-white/[0.12] p-5 sm:p-8 shadow-2xl">
+            <div class="flex items-start justify-between gap-4 mb-6">
+                <div>
+                    <div class="font-mono text-[11px] uppercase tracking-[0.18em] accent-text mb-1">Fotoalbum</div>
+                    <h3 id="modal-album-title" class="text-2xl sm:text-3xl font-bold text-white">Název alba</h3>
+                </div>
+                <button id="close-album-modal" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-zinc-100 transition-colors cursor-pointer" aria-label="Zavřít album">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Mřížka 5 fotografií v albu -->
+            <div id="modal-photos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Naplní se dynamicky z JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CELOOBRAZOVKOVÝ PROHLÍŽEČ FOTEK ==================== -->
+    <div id="lightbox-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/95 backdrop-blur-lg p-4">
+        <button id="lightbox-close" type="button" class="absolute top-5 right-5 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer" aria-label="Zavřít">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
+
+        <button id="lightbox-prev" type="button" class="absolute left-3 sm:left-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer" aria-label="Předchozí">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+        </button>
+
+        <div class="max-w-6xl max-h-[85vh] flex flex-col items-center">
+            <img id="lightbox-img" src="" alt="Fotografie" class="max-w-full max-h-[78vh] object-contain rounded-xl shadow-2xl">
+            <div id="lightbox-counter" class="mt-3 font-mono text-xs text-zinc-400">1 / 5</div>
+        </div>
+
+        <button id="lightbox-next" type="button" class="absolute right-3 sm:right-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer" aria-label="Další">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </button>
+    </div>
+
+    <!-- ==================== SKRIPT PRO GALLERY DATA ==================== -->
+    <script id="gallery-runtime-script">
+        window.PORTFOLIO_ALBUMS = [
+            {
+                id: "album-1",
+                title: "Koncerty",
+                photos: [
+                    "fotkyy/Album1/1.JPG",
+                    "fotkyy/Album1/2.JPG",
+                    "fotkyy/Album1/3.JPG",
+                    "fotkyy/Album1/4.JPG",
+                    "fotkyy/Album1/5.JPG"
+                ]
+            },
+            {
+                id: "album-2",
+                title: "Společenské akce",
+                photos: [
+                    "fotkyy/Album2/6.JPG",
+                    "fotkyy/Album2/7.JPG",
+                    "fotkyy/Album2/8.JPG",
+                    "fotkyy/Album2/9.jpg",
+                    "fotkyy/Album2/10.JPG"
+                ]
+            },
+            {
+                id: "album-3",
+                title: "Krajina",
+                photos: [
+                    "fotkyy/Album3/11.JPG",
+                    "fotkyy/Album3/12.JPG",
+                    "fotkyy/Album3/13.JPG",
+                    "fotkyy/Album3/14.JPG",
+                    "fotkyy/Album3/15.JPG"
+                ]
+            },
+            {
+                id: "album-4",
+                title: "Ateliér",
+                photos: [
+                    "fotkyy/Album4/16.JPG",
+                    "fotkyy/Album4/17.JPG",
+                    "fotkyy/Album4/18.JPG",
+                    "fotkyy/Album4/19.JPG",
+                    "fotkyy/Album4/20.JPG"
+                ]
+            },
+            {
+                id: "album-5",
+                title: "Vlastní tvorba",
+                photos: [
+                    "fotkyy/Album5/21.JPG",
+                    "fotkyy/Album5/22.JPG",
+                    "fotkyy/Album5/23.JPG",
+                    "fotkyy/Album5/24.JPG",
+                    "fotkyy/Album5/25.JPG"
+                ]
+            }
+        ];
+
+        (function () {
+            // Mobilní menu
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+                mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+            }
+
+            const albumsGrid = document.getElementById('albums-grid');
+            const albumModal = document.getElementById('album-modal');
+            const closeAlbumModalBtn = document.getElementById('close-album-modal');
+            const modalAlbumTitle = document.getElementById('modal-album-title');
+            const modalPhotosGrid = document.getElementById('modal-photos-grid');
+
+            const lightboxModal = document.getElementById('lightbox-modal');
+            const lightboxImg = document.getElementById('lightbox-img');
+            const lightboxCounter = document.getElementById('lightbox-counter');
+            const lightboxClose = document.getElementById('lightbox-close');
+            const lightboxPrev = document.getElementById('lightbox-prev');
+            const lightboxNext = document.getElementById('lightbox-next');
+
+            let currentAlbumIndex = 0;
+            let currentPhotoIndex = 0;
+
+            window.renderAlbumsGrid = function () {
+                if (!albumsGrid) return;
+                albumsGrid.innerHTML = '';
+                window.PORTFOLIO_ALBUMS.forEach((album, aIdx) => {
+                    const card = document.createElement('div');
+                    card.className = 'group w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.84rem)] rounded-2xl overflow-hidden card-surface border border-white/[0.08] hover:border-white/[0.25] transition-all flex flex-col';
+
+                    const coverWrap = document.createElement('div');
+                    coverWrap.className = 'relative aspect-[4/3] overflow-hidden cursor-pointer bg-black';
+                    coverWrap.innerHTML = `
+                        <img src="${album.photos[0]}" alt="${album.title}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm font-mono text-[11px] text-zinc-200 border border-white/10">5 fotek</span>
+                    `;
+                    coverWrap.addEventListener('click', () => openAlbum(aIdx));
+
+                    const body = document.createElement('div');
+                    body.className = 'p-4 flex items-center justify-between gap-2';
+
+                    const titleEl = document.createElement('h3');
+                    titleEl.className = 'text-base font-semibold text-white truncate';
+                    titleEl.setAttribute('data-editable', '');
+                    titleEl.setAttribute('data-album-title-idx', aIdx);
+                    titleEl.textContent = album.title;
+                    titleEl.addEventListener('input', () => {
+                        window.PORTFOLIO_ALBUMS[aIdx].title = titleEl.textContent;
+                    });
+                    if (document.body.classList.contains('editing-active')) {
+                        titleEl.setAttribute('contenteditable', 'true');
+                        titleEl.setAttribute('spellcheck', 'false');
+                    }
+
+                    const openBtn = document.createElement('button');
+                    openBtn.type = 'button';
+                    openBtn.className = 'text-xs font-mono uppercase tracking-wider accent-text hover:underline shrink-0 cursor-pointer';
+                    openBtn.textContent = 'Otevřít →';
+                    openBtn.addEventListener('click', () => openAlbum(aIdx));
+
+                    body.appendChild(titleEl);
+                    body.appendChild(openBtn);
+                    card.appendChild(coverWrap);
+                    card.appendChild(body);
+                    albumsGrid.appendChild(card);
+                });
+            };
+
+            function openAlbum(aIdx) {
+                currentAlbumIndex = aIdx;
+                const album = window.PORTFOLIO_ALBUMS[aIdx];
+                modalAlbumTitle.textContent = album.title;
+                renderModalPhotos(aIdx);
+                albumModal.classList.remove('hidden');
+                albumModal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function renderModalPhotos(aIdx) {
+                const album = window.PORTFOLIO_ALBUMS[aIdx];
+                modalPhotosGrid.innerHTML = '';
+                album.photos.forEach((src, pIdx) => {
+                    const item = document.createElement('div');
+                    item.className = 'relative group rounded-xl overflow-hidden bg-black border border-white/[0.08] aspect-[4/3]';
+
+                    const img = document.createElement('img');
+                    img.src = src;
+                    img.alt = `${album.title} — ${pIdx + 1}`;
+                    img.className = 'w-full h-full object-cover cursor-pointer transition-transform duration-300 group-hover:scale-105';
+                    img.addEventListener('click', () => openLightbox(aIdx, pIdx));
+
+                    // Tlačítko pro nahrání vlastní fotky přes FileReader jako Data URL (viditelné jen v režimu úprav)
+                    const uploadLabel = document.createElement('label');
+                    uploadLabel.className = 'edit-only absolute bottom-2 right-2 px-3 py-1.5 rounded-lg bg-black/80 hover:bg-amber-500 hover:text-zinc-950 text-white text-xs font-medium cursor-pointer border border-white/20 transition-colors';
+                    uploadLabel.textContent = 'Nahradit foto';
+                    const fileInput = document.createElement('input');
+                    fileInput.type = 'file';
+                    fileInput.accept = 'image/*';
+                    fileInput.className = 'hidden';
+                    fileInput.addEventListener('change', (e) => {
+                        const file = e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            window.PORTFOLIO_ALBUMS[aIdx].photos[pIdx] = ev.target.result;
+                            renderModalPhotos(aIdx);
+                            window.renderAlbumsGrid();
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                    uploadLabel.appendChild(fileInput);
+
+                    item.appendChild(img);
+                    item.appendChild(uploadLabel);
+                    modalPhotosGrid.appendChild(item);
+                });
+            }
+
+            function closeAlbumModal() {
+                albumModal.classList.add('hidden');
+                albumModal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
+
+            function openLightbox(aIdx, pIdx) {
+                currentAlbumIndex = aIdx;
+                currentPhotoIndex = pIdx;
+                updateLightbox();
+                lightboxModal.classList.remove('hidden');
+                lightboxModal.classList.add('flex');
+            }
+
+            function updateLightbox() {
+                const photos = window.PORTFOLIO_ALBUMS[currentAlbumIndex].photos;
+                lightboxImg.src = photos[currentPhotoIndex];
+                lightboxCounter.textContent = `${currentPhotoIndex + 1} / ${photos.length}`;
+            }
+
+            function closeLightbox() {
+                lightboxModal.classList.add('hidden');
+                lightboxModal.classList.remove('flex');
+            }
+
+            function prevPhoto() {
+                const len = window.PORTFOLIO_ALBUMS[currentAlbumIndex].photos.length;
+                currentPhotoIndex = (currentPhotoIndex - 1 + len) % len;
+                updateLightbox();
+            }
+
+            function nextPhoto() {
+                const len = window.PORTFOLIO_ALBUMS[currentAlbumIndex].photos.length;
+                currentPhotoIndex = (currentPhotoIndex + 1) % len;
+                updateLightbox();
+            }
+
+            closeAlbumModalBtn.addEventListener('click', closeAlbumModal);
+            albumModal.addEventListener('click', (e) => { if (e.target === albumModal) closeAlbumModal(); });
+            lightboxClose.addEventListener('click', closeLightbox);
+            lightboxPrev.addEventListener('click', prevPhoto);
+            lightboxNext.addEventListener('click', nextPhoto);
+            lightboxModal.addEventListener('click', (e) => { if (e.target === lightboxModal) closeLightbox(); });
+
+            // Ovládání prohlížeče klávesnicí (šipky a Esc)
+            document.addEventListener('keydown', (e) => {
+                if (!lightboxModal.classList.contains('hidden')) {
+                    if (e.key === 'Escape') closeLightbox();
+                    if (e.key === 'ArrowLeft') prevPhoto();
+                    if (e.key === 'ArrowRight') nextPhoto();
+                } else if (!albumModal.classList.contains('hidden')) {
+                    if (e.key === 'Escape') closeAlbumModal();
+                }
+            });
+
+            window.renderAlbumsGrid();
+        })();
+    </script>
+</body></html>
